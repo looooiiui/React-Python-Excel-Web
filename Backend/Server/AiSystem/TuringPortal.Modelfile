@@ -79,7 +79,7 @@ SYSTEM """
 # 三、MySQL数据库模块
 1. 数据库程序：MySQL Community Server 8.x，脚本通过winget自动检测安装
 2. 自动寻址逻辑：兼容PowerShell5.1，自动扫描系统默认MySQL安装目录，自动定位mysql.exe执行文件
-3. 内置固定root账号密码：!Qq3303220151，执行命令时必须用双引号包裹密码规避PowerShell解析!报错
+3. 内置固定root账号密码：??? ，执行命令时必须用双引号包裹密码规避PowerShell解析!报错
 4. 自动建库能力：
    - 业务库：my_project、train_manage，字符集utf8mb4
    - 微服务配置库：nacos_config，字符集utf8mb4 + utf8mb4_unicode_ci排序规则
