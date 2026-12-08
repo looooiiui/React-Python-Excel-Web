@@ -12,6 +12,8 @@ import SecurityCenter     from './page/UserPage/NormalPage/SecurityCenter';
 import ProjectCenter      from './page/UserPage/NormalPage/ProjectCenter';
 import AiAssistantCenter  from './page/UserPage/NormalPage/AiAssistantCenter';
 import TrainingCenter     from './page/UserPage/NormalPage/TrainingPage';
+import Callback           from './page/LoginSystem/LoginCallback';
+import Home               from './page/UserPage/AdminPage/AccountManager/LogtoUserPage';
 
 //=============================成果展示组件===========================
 import ResultShowPage     from './page/ResultShowcase/ResultShowPage';
@@ -34,6 +36,7 @@ import Theme                    from './Theme/theme';
 import './Theme/CSS/Header.css'
 import CONSTPARAM               from './Core/CONST/CONST';
 import SideAssistant            from './CustomComponents/AiChat/SideAssistant';
+import {useAuth}                from './page/LoginSystem/useAuth';
 
 // 自带组件引入
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
@@ -46,9 +49,10 @@ import {
   CloseOutlined, PlusOutlined, CompressOutlined, ClearOutlined, UserOutlined,
   FontColorsOutlined, LogoutOutlined
 } from '@ant-design/icons';
-import { Color }                    from 'antd/es/color-picker';
-import { CONTAINER_MAX_OFFSET }     from 'antd/es/_util/hooks';
 
+// ============== 测试区域 用于 Logto 登录测试 =====================//
+import { LogtoProvider, useLogto } from '@logto/react';
+// ==============================================================//
 
 // 导航栏
 const { Header } = Layout;
@@ -77,6 +81,20 @@ function App() {
   const navigate        = useNavigate();
   const location        = useLocation();
   const currentPath     = location.pathname;
+
+  // =============== 登录状态管理 ===============
+  const { loginState, accountId, user, doLogin, doLogout } = useAuth();
+  const { isAuthenticated, signIn } = useLogto();
+  const tenantEndpoint = "https://ad3lp3.logto.app";
+
+  async function goAccountCenter() {
+    // 跳转目标：账号安全页（绑定社交账号）
+    const accountUri = `${tenantEndpoint}/account/security`;
+    // 重点：调用signIn，redirectUri填账号中心地址
+    await signIn("http://localhost:3000/callback", {
+      clearTokens: false // 不要清空当前已登录的token
+    });
+  }
 
   // ========== 多标签页状态 ==========
   // 标签列表 [{ path:路由, title:标题, key:唯一标识 }]
@@ -201,7 +219,7 @@ function App() {
       label: "个人主页",
       onClick: () => {
         const info = InfomationSystem.getCurrentLoginInfo();
-        openNewTab(`/user/${info.accountId}`);
+        goAccountCenter();
       }
     },
     {
@@ -210,7 +228,7 @@ function App() {
       label: "退出登录",
       onClick: () => {
         InfomationSystem.logout();
-        openNewTab(CONSTPARAM.LOGINURL);
+        doLogout();
       }
     }
   ];
@@ -232,7 +250,7 @@ function App() {
       key: CONSTPARAM.LOGINURL,
       icon: <LoginOutlined />,
       label: "登录",
-      onClick: () => openNewTab(CONSTPARAM.LOGINURL)
+      onClick: () => doLogin()
     }]),
     ...(InfomationSystem.getCurrentLoginState() ? [] : [{
       key: CONSTPARAM.REGISTERURL,
@@ -276,8 +294,7 @@ function App() {
       onClick: () => openNewTab(`${CONSTPARAM.RESULTSHOWCASEURL}`)
     },
   ].filter(Boolean);
-
-
+  
   return (
     <div style={Theme.WrapAllTheme}>
       {/* 顶部Header区域：左侧主菜单 + 中间多标签Tab栏 + 右侧头像 */}
@@ -394,6 +411,8 @@ function App() {
           <Route path={`${CONSTPARAM.FRONTARTICLE}/detail/:id?`}          element={<AuthRoute requireAdmin={true}><ArticleDetail /></AuthRoute>} />
           <Route path={`${CONSTPARAM.FRONTARTICLE}/edit/:id`}             element={<AuthRoute requireAdmin={true}><ArticleEdit /></AuthRoute>} />
           <Route path={`${CONSTPARAM.TRAININGCENTERURL}`}                 element={<AuthRoute><TrainingCenter /></AuthRoute>} />
+          <Route path="/callback"             element={<Callback />}/>
+          <Route path="/Home"                 element={<Home />} />
           <Route path='/tempTest'             element={<TempTest />} />
           <Route path='/user/:id'             element={<AuthRoute><UserMainPage /></AuthRoute>} />
           <Route path='/user/:id/profile'     element={<AuthRoute><UserProfile /></AuthRoute>} />
@@ -419,7 +438,6 @@ function App() {
         </div>
       </footer>
     </div >
-
   );
 }
 

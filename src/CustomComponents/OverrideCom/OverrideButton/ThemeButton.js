@@ -50,7 +50,7 @@ const ThemedButton = ({
                     e.target.style.backgroundColor = theme.primary;
                 }
             }}
-            onMouseDown={(e) => {
+            onMouseDown={(e) => {   
                 if (!disabled && type === "primary") {
                     e.target.style.backgroundColor = theme.primaryActive;
                 }
